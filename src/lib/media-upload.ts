@@ -6,20 +6,22 @@ import { File, Paths } from 'expo-file-system'
 // La foto/logo se sube a la API del sitio (POST /api/storage/upload), que la guarda en el
 // bucket `media` y devuelve la URL pública. Una carpeta propia por tipo.
 export async function subirFoto(carpeta: string, id: string, uri: string): Promise<string> {
-  // `fetch(uri)` sobre un archivo local `file://` es lo que venía usándose
-  // acá, pero en este armado de Expo/RN nunca completa la conexión (siempre
-  // tiraba "network request failed" / error de conexión, no importa el
-  // archivo) — `fetch` está pensado para requests de red, no para leer del
-  // filesystem. `File` (mismo módulo que ya usa elegirFotoDeGaleria) lee el
-  // archivo directo, sin pasar por la capa de red.
   const file = new File(uri)
   // Sin este chequeo, un archivo local que ya no existe (ver comentario en
   // elegirFotoDeGaleria) tira un error críptico del lado nativo al leerlo.
   if (!file.exists) throw new Error('No se pudo leer la foto elegida: el archivo ya no existe.')
   const esPng = uri.toLowerCase().endsWith('.png')
   const form = new FormData()
-  // En React Native el archivo se adjunta como { uri, name, type }.
-  form.append('file', { uri, name: `${id}.${esPng ? 'png' : 'jpg'}`, type: esPng ? 'image/png' : 'image/jpeg' } as unknown as Blob)
+  // Desde Expo 58 el `fetch` global es `expo/fetch`, que NO acepta la parte
+  // estilo React Native `{ uri, name, type }`: tira "Unsupported FormDataPart
+  // implementation" antes de mandar nada (por eso ninguna foto llegaba al
+  // servidor). Acepta cualquier objeto con `bytes()`, así que leemos el archivo
+  // con `File` y fijamos nombre y MIME a mano (el backend valida el MIME).
+  form.append('file', {
+    name: `${id}.${esPng ? 'png' : 'jpg'}`,
+    type: esPng ? 'image/png' : 'image/jpeg',
+    bytes: () => file.bytes(),
+  } as unknown as Blob)
   form.append('folder', carpeta)
   const token = await getToken()
   const res = await fetch(`${process.env.EXPO_PUBLIC_API_BASE_URL ?? ''}/api/storage/upload`, {
