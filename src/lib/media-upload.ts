@@ -1,40 +1,46 @@
 import { ApiError } from '@/lib/api'
 import { getToken } from '@/lib/auth'
 import * as ImagePicker from 'expo-image-picker'
-import { File, Paths } from 'expo-file-system'
+import { File, Paths, UploadType } from 'expo-file-system'
 
 // La foto/logo se sube a la API del sitio (POST /api/storage/upload), que la guarda en el
 // bucket `media` y devuelve la URL pública. Una carpeta propia por tipo.
-export async function subirFoto(carpeta: string, id: string, uri: string): Promise<string> {
+export async function subirFoto(carpeta: string, _id: string, uri: string): Promise<string> {
   const file = new File(uri)
   // Sin este chequeo, un archivo local que ya no existe (ver comentario en
   // elegirFotoDeGaleria) tira un error críptico del lado nativo al leerlo.
   if (!file.exists) throw new Error('No se pudo leer la foto elegida: el archivo ya no existe.')
   const esPng = uri.toLowerCase().endsWith('.png')
-  const form = new FormData()
-  // Desde Expo 58 el `fetch` global es `expo/fetch`, que NO acepta la parte
-  // estilo React Native `{ uri, name, type }`: tira "Unsupported FormDataPart
-  // implementation" antes de mandar nada (por eso ninguna foto llegaba al
-  // servidor). Acepta cualquier objeto con `bytes()`, así que leemos el archivo
-  // con `File` y fijamos nombre y MIME a mano (el backend valida el MIME).
-  form.append('file', {
-    name: `${id}.${esPng ? 'png' : 'jpg'}`,
-    type: esPng ? 'image/png' : 'image/jpeg',
-    bytes: () => file.bytes(),
-  } as unknown as Blob)
-  form.append('folder', carpeta)
   const token = await getToken()
-  const res = await fetch(`${process.env.EXPO_PUBLIC_API_BASE_URL ?? ''}/api/storage/upload`, {
-    method: 'POST',
-    credentials: 'omit', // solo Bearer, ver src/lib/auth.ts
-    headers: token ? { Authorization: `Bearer ${token}` } : {},
-    body: form,
-  })
-  const body = await res.json().catch(() => ({}))
-  if (!res.ok) throw new ApiError(body.error ?? 'No se pudo subir la foto.', res.status)
+  // Subida nativa (URLSession/OkHttp) de expo-file-system en vez de fetch + FormData:
+  // desde Expo 58 el `fetch` global es `expo/fetch`, que rechaza la parte
+  // `{ uri, name, type }` de React Native y nunca mandaba la foto. El nombre del
+  // archivo lo pone el módulo nativo (el backend solo usa su extensión).
+  let res: { status: number; body: string }
+  try {
+    res = await file.upload(`${process.env.EXPO_PUBLIC_API_BASE_URL ?? ''}/api/storage/upload`, {
+      httpMethod: 'POST',
+      uploadType: UploadType.MULTIPART,
+      fieldName: 'file',
+      mimeType: esPng ? 'image/png' : 'image/jpeg',
+      parameters: { folder: carpeta },
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+    })
+  } catch (e) {
+    // Mostrar la causa real: "Revisá tu conexión" a secas escondía el error anterior.
+    const detalle = e instanceof Error ? e.message : String(e)
+    throw new ApiError(`No se pudo enviar la foto. Revisá tu conexión e intentá de nuevo. (${detalle})`, 0)
+  }
+  let body: { data?: { url?: string }; error?: string } = {}
+  try {
+    body = JSON.parse(res.body)
+  } catch {}
+  if (res.status < 200 || res.status >= 300 || !body.data?.url) {
+    throw new ApiError(body.error ?? `No se pudo subir la foto (código ${res.status}).`, res.status)
+  }
   // Cada subida genera un path nuevo (uuid), así que <Image> no reutiliza una foto
   // cacheada de la versión anterior.
-  return body.data.url as string
+  return body.data.url
 }
 
 export async function elegirFotoDeGaleria(): Promise<string | null> {
