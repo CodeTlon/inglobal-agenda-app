@@ -587,8 +587,14 @@ export function EventoForm({
         <EmpresaRapidaModal
           visible
           nombreInicial={empresaBusqueda.trim()}
+          empresas={empresas}
           onClose={() => setCreandoEmpresa(false)}
           onCreada={handleEmpresaCreada}
+          onElegirExistente={(id) => {
+            setCreandoEmpresa(false)
+            setEmpresaBusqueda('')
+            setEmpresaId(id)
+          }}
         />
       )}
     </ScrollView>

@@ -174,57 +174,69 @@ export function AgendaWeekView({
                     </Text>
                   </View>
                 </Pressable>
-                <View className="flex-1 py-2 px-2 justify-center">
+                {/* Tocar el espacio libre del día carga un servicio en esa fecha (pedido del
+                    cliente, "como en el iPhone"). Las tarjetas son Pressables propios, así que
+                    tocar un servicio sigue abriendo su detalle. Días pasados: sin alta. */}
+                <Pressable
+                  disabled={dStr < todayStr}
+                  onPress={() => onNewEvent(dStr)}
+                  accessibilityRole={dStr < todayStr ? undefined : 'button'}
+                  accessibilityLabel={dStr < todayStr ? undefined : `Cargar un servicio el ${day.toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long' })}`}
+                  className="flex-1 py-2 px-2 justify-center active:bg-igb-yellow/15"
+                >
                   {delDia.length === 0 ? (
                     dStr >= todayStr ? (
-                      <Pressable
-                        onPress={() => onNewEvent(dStr)}
-                        accessibilityRole="button"
-                        accessibilityLabel={`Cargar un servicio el ${day.toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long' })}`}
-                        className="flex-row items-center gap-1 px-2 py-3 active:opacity-60"
-                      >
+                      <View className="flex-row items-center gap-1 px-2 py-3">
                         <Ionicons name="add" size={16} color={colors.navy} />
                         <Text className="text-xs text-igb-navy font-medium">Sin servicios · tocá para cargar uno</Text>
-                      </Pressable>
+                      </View>
                     ) : (
                       <Text className="text-xs text-igb-secondary px-2">Sin servicios</Text>
                     )
                   ) : (
-                    delDia.map((ev) => (
-                      <Pressable
-                        key={ev.id}
-                        onPress={() => router.push(`/agenda/evento/${ev.id}`)}
-                        className="mb-1.5 rounded-lg overflow-hidden flex-row bg-white border border-igb-outline active:opacity-70"
-                      >
-                        <View className={`w-1.5 ${estadoStripColor(getEstadoVisual(ev))}`} />
-                        <View className="px-3 py-2 flex-1 flex-row items-center">
-                          <View className="w-14">
-                            <Text className="text-sm font-semibold text-igb-on-surface">
-                              {ev.fecha === dStr ? ev.hora_inicio.slice(0, 5) : 'Cont.'}
-                            </Text>
-                            {ev.hora_fin && ev.fecha_hasta === null && (
-                              <Text className="text-xs text-igb-secondary">{ev.hora_fin.slice(0, 5)}</Text>
-                            )}
-                          </View>
-                          <View className="flex-1">
-                            <Text className={`text-sm font-medium text-igb-on-surface ${getEstadoVisual(ev) === 'cancelado' ? 'line-through' : ''}`} numberOfLines={1}>
-                              {ev.empresa?.nombre ?? 'Sin empresa'}
-                            </Text>
-                            <GruasResumen evento={ev} />
-                            <Text className="text-xs text-igb-secondary" numberOfLines={1}>
-                              {formatEstado(getEstadoVisual(ev))}
-                            </Text>
-                            {ev.operarios.length > 0 && (
-                              <Text className="text-xs text-igb-secondary" numberOfLines={1}>
-                                {ev.operarios.map((o) => o.nombre).join(', ')}
+                    <>
+                      {delDia.map((ev) => (
+                        <Pressable
+                          key={ev.id}
+                          onPress={() => router.push(`/agenda/evento/${ev.id}`)}
+                          className="mb-1.5 rounded-lg overflow-hidden flex-row bg-white border border-igb-outline active:opacity-70"
+                        >
+                          <View className={`w-1.5 ${estadoStripColor(getEstadoVisual(ev))}`} />
+                          <View className="px-3 py-2 flex-1 flex-row items-center">
+                            <View className="w-14">
+                              <Text className="text-sm font-semibold text-igb-on-surface">
+                                {ev.fecha === dStr ? ev.hora_inicio.slice(0, 5) : 'Cont.'}
                               </Text>
-                            )}
+                              {ev.hora_fin && ev.fecha_hasta === null && (
+                                <Text className="text-xs text-igb-secondary">{ev.hora_fin.slice(0, 5)}</Text>
+                              )}
+                            </View>
+                            <View className="flex-1">
+                              <Text className={`text-sm font-medium text-igb-on-surface ${getEstadoVisual(ev) === 'cancelado' ? 'line-through' : ''}`} numberOfLines={1}>
+                                {ev.empresa?.nombre ?? 'Sin empresa'}
+                              </Text>
+                              <GruasResumen evento={ev} />
+                              <Text className="text-xs text-igb-secondary" numberOfLines={1}>
+                                {formatEstado(getEstadoVisual(ev))}
+                              </Text>
+                              {ev.operarios.length > 0 && (
+                                <Text className="text-xs text-igb-secondary" numberOfLines={1}>
+                                  {ev.operarios.map((o) => o.nombre).join(', ')}
+                                </Text>
+                              )}
+                            </View>
                           </View>
+                        </Pressable>
+                      ))}
+                      {dStr >= todayStr && (
+                        <View className="flex-row items-center gap-1 px-1 pt-0.5">
+                          <Ionicons name="add" size={14} color={colors.navy} />
+                          <Text className="text-[11px] text-igb-navy">Tocá acá para agregar otro</Text>
                         </View>
-                      </Pressable>
-                    ))
+                      )}
+                    </>
                   )}
-                </View>
+                </Pressable>
               </View>
             )
           })}

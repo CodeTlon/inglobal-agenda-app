@@ -3,11 +3,13 @@ import { Modal, View, Pressable, ActivityIndicator, KeyboardAvoidingView, Scroll
 import Ionicons from '@expo/vector-icons/Ionicons'
 import { Text } from '@/components/Text'
 import { TextInput } from '@/components/TextInput'
+import { normalizar } from '@/components/SearchInput'
 import { ErrorBanner } from '@/components/ErrorBanner'
 import { createEmpresaAgenda } from '@/lib/agenda-api'
 import { ApiError } from '@/lib/api'
 import { errorTelefono } from '@/lib/telefono'
 import { colors } from '@/lib/colors'
+import type { EmpresaAgenda } from '@/lib/types'
 
 type Tipo = 'frecuente' | 'particular'
 const TIPOS: { key: Tipo; label: string }[] = [
@@ -21,13 +23,18 @@ const TIPOS: { key: Tipo; label: string }[] = [
 export function EmpresaRapidaModal({
   visible,
   nombreInicial,
+  empresas,
   onClose,
   onCreada,
+  onElegirExistente,
 }: {
   visible: boolean
   nombreInicial: string
+  // Las ya cargadas, para no duplicar una empresa por mayúsculas/acentos.
+  empresas: EmpresaAgenda[]
   onClose: () => void
   onCreada: (id: string) => void
+  onElegirExistente: (id: string) => void
 }) {
   const [nombre, setNombre] = useState(nombreInicial)
   const [tipo, setTipo] = useState<Tipo>('particular')
@@ -36,7 +43,11 @@ export function EmpresaRapidaModal({
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
+  // Comparación sin mayúsculas ni acentos: "Fadea" y "FADEA" son la misma empresa.
+  const existente = nombre.trim() ? empresas.find((e) => normalizar(e.nombre) === normalizar(nombre)) : undefined
+
   async function handleGuardar() {
+    if (existente) return
     // Mismo mínimo que empresaAgendaSchema del backend.
     if (nombre.trim().length < 2) {
       setError('El nombre debe tener al menos 2 caracteres.')
@@ -121,12 +132,28 @@ export function EmpresaRapidaModal({
                 placeholder="011 1234-5678"
               />
 
+              {existente && (
+                <View className="bg-igb-navy/5 border border-igb-navy/20 rounded-lg p-3 mb-4">
+                  <Text className="text-igb-on-surface text-sm">
+                    Ya existe la empresa <Text className="font-semibold">{existente.nombre}</Text>
+                    {!existente.activo ? ' (inactiva)' : ''}.
+                  </Text>
+                  <Pressable
+                    onPress={() => onElegirExistente(existente.id)}
+                    accessibilityRole="button"
+                    className="mt-2 self-start border border-igb-navy rounded-lg px-3 py-2 active:opacity-70"
+                  >
+                    <Text className="text-igb-navy text-sm font-semibold">Elegir la existente</Text>
+                  </Pressable>
+                </View>
+              )}
+
               {error && <ErrorBanner message={error} />}
 
               <Pressable
                 onPress={handleGuardar}
-                disabled={saving}
-                className={`bg-igb-yellow rounded-lg py-3.5 items-center ${saving ? 'opacity-60' : ''}`}
+                disabled={saving || !!existente}
+                className={`bg-igb-yellow rounded-lg py-3.5 items-center ${saving || existente ? 'opacity-60' : ''}`}
               >
                 {saving ? <ActivityIndicator color={colors.onYellow} /> : <Text className="text-igb-on-yellow font-bold">Crear y elegir</Text>}
               </Pressable>
