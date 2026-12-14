@@ -177,11 +177,15 @@ export function AgendaWeekView({
                 {/* Tocar el espacio libre del día carga un servicio en esa fecha (pedido del
                     cliente, "como en el iPhone"). Las tarjetas son Pressables propios, así que
                     tocar un servicio sigue abriendo su detalle. Días pasados: sin alta. */}
+                {/* Con servicios, la fila NO se agrupa para lectores de pantalla (accessible=false):
+                    si no, VoiceOver/TalkBack leían todo como un solo botón y las tarjetas quedaban
+                    inaccesibles. En ese caso el alta accesible es la línea "agregar otro". */}
                 <Pressable
                   disabled={dStr < todayStr}
                   onPress={() => onNewEvent(dStr)}
-                  accessibilityRole={dStr < todayStr ? undefined : 'button'}
-                  accessibilityLabel={dStr < todayStr ? undefined : `Cargar un servicio el ${day.toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long' })}`}
+                  accessible={delDia.length === 0 && dStr >= todayStr}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Cargar un servicio el ${day.toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long' })}`}
                   className="flex-1 py-2 px-2 justify-center active:bg-igb-yellow/15"
                 >
                   {delDia.length === 0 ? (
@@ -229,10 +233,16 @@ export function AgendaWeekView({
                         </Pressable>
                       ))}
                       {dStr >= todayStr && (
-                        <View className="flex-row items-center gap-1 px-1 pt-0.5">
+                        <Pressable
+                          onPress={() => onNewEvent(dStr)}
+                          accessibilityRole="button"
+                          accessibilityLabel={`Agregar otro servicio el ${day.toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long' })}`}
+                          hitSlop={6}
+                          className="flex-row items-center gap-1 px-1 py-1"
+                        >
                           <Ionicons name="add" size={14} color={colors.navy} />
                           <Text className="text-[11px] text-igb-navy">Tocá acá para agregar otro</Text>
-                        </View>
+                        </Pressable>
                       )}
                     </>
                   )}
