@@ -664,7 +664,12 @@ export default function AgendaScreen() {
                 llegan acá los toques sobre espacio vacío. */}
             <Pressable
               onPress={(e) => {
-                const h = Math.min(23, Math.max(0, Math.floor(e.nativeEvent.locationY / PX_PER_HOUR)))
+                // iOS/Android traen locationY (relativo a esta columna); en web el evento es un
+                // click del DOM y trae offsetY. Sin coordenada válida se abre sin hora (08:00).
+                const ne = e.nativeEvent as { locationY?: number; offsetY?: number }
+                const y = ne.locationY ?? ne.offsetY
+                if (typeof y !== 'number' || !Number.isFinite(y)) return nuevoEvento(dStr)
+                const h = Math.min(23, Math.max(0, Math.floor(y / PX_PER_HOUR)))
                 nuevoEvento(dStr, `${String(h).padStart(2, '0')}:00`)
               }}
               accessibilityRole="button"
