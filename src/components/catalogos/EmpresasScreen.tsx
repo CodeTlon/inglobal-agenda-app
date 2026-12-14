@@ -16,6 +16,7 @@ import { subirFoto, elegirFotoDeGaleria } from '@/lib/media-upload'
 import type { EmpresaAgenda } from '@/lib/types'
 import { CatalogRow } from '@/components/CatalogRow'
 import { colors } from '@/lib/colors'
+import { errorTelefono } from '@/lib/telefono'
 
 // Ver CatalogRow.tsx: mismo motivo (cache a disco, className vía cssInterop).
 cssInterop(Image, { className: 'style' })
@@ -85,13 +86,7 @@ export default function EmpresasScreen() {
   function validate(): string | null {
     if (!form.nombre.trim()) return 'El nombre es obligatorio.'
     // Contacto y teléfono son opcionales; el formato solo se valida si se cargó.
-    if (!form.telefono.trim()) return null
-    // Mismo formato que valida el backend (empresaAgendaSchema en
-    // inglobal-site/lib/validations/agenda.ts).
-    if (!/^[\d\s()+-]+$/.test(form.telefono)) return 'El teléfono tiene caracteres inválidos.'
-    // El regex de arriba solo filtra caracteres — "1" o "-" solos lo pasaban.
-    if (form.telefono.replace(/\D/g, '').length < 6) return 'El teléfono parece incompleto.'
-    return null
+    return errorTelefono(form.telefono)
   }
 
   async function handleSave() {

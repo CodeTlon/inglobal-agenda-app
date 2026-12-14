@@ -24,11 +24,13 @@ export function AgendaMonthView({
   focusedStr,
   onSelectDay,
   onChangeMonth,
+  onNewEvent,
 }: {
   month: Date
   focusedStr: string
   onSelectDay: (d: Date) => void
   onChangeMonth: (d: Date) => void
+  onNewEvent: (dStr: string) => void
 }) {
   const [eventos, setEventos] = useState<EventoAgenda[]>([])
   const [loading, setLoading] = useState(true)
@@ -145,6 +147,10 @@ export function AgendaMonthView({
                   <Pressable
                     key={dStr}
                     onPress={() => onSelectDay(day)}
+                    // Mantener apretado: alta rápida de un servicio ese día.
+                    onLongPress={() => onNewEvent(dStr)}
+                    delayLongPress={350}
+                    accessibilityHint="Mantené apretado para cargar un servicio este día"
                     className={`flex-1 m-0.5 rounded-lg border p-1 ${
                       isFocused ? 'border-igb-yellow bg-igb-yellow/10' : isAnchor ? 'border-igb-navy/40' : 'border-igb-outline'
                     } ${inMonth ? 'bg-white' : 'bg-igb-surface'}`}

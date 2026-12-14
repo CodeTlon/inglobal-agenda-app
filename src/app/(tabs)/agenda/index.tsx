@@ -29,6 +29,7 @@ import { EstadoLegend } from '@/components/EstadoLegend'
 import { AgendaMonthView } from '@/components/agenda/AgendaMonthView'
 import { AgendaWeekView } from '@/components/agenda/AgendaWeekView'
 import { colors } from '@/lib/colors'
+import { confirmDialog } from '@/components/Dialog'
 import { useNavThrottle } from '@/lib/useNavThrottle'
 
 const DIAS = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom']
@@ -122,6 +123,20 @@ export default function AgendaScreen() {
   const windowEnd = days[days.length - 1]
   const focusedStr = toDateInput(focused)
   const todayStr = toDateInput(new Date())
+
+  // Alta rápida desde el calendario (pedido del cliente: "como en el iPhone"):
+  // mantener apretado un día en Mes/Semana, tocar un día sin servicios en
+  // Semana o tocar una franja libre en Día abre el form con fecha (y hora) cargadas.
+  const nuevoEvento = useCallback(
+    (dStr: string, hora?: string) => {
+      if (dStr < toDateInput(new Date())) {
+        confirmDialog('Día pasado', 'No se pueden cargar servicios en días que ya pasaron.')
+        return
+      }
+      router.push({ pathname: '/agenda/evento/nuevo', params: hora ? { fecha: dStr, hora } : { fecha: dStr } })
+    },
+    [router],
+  )
   const todayIdx = days.findIndex((d) => toDateInput(d) === todayStr)
   const weekStart = getWeekStart(focused)
   const weekDays = getWeekDays(weekStart)
@@ -644,15 +659,26 @@ export default function AgendaScreen() {
                 </View>
               ))}
             </View>
-            <View className="flex-1 relative border-l border-igb-outline mr-3">
+            {/* Tocar una franja libre carga un servicio a esa hora. Las tarjetas de
+                eventos van encima (capa con pointerEvents box-none), así que solo
+                llegan acá los toques sobre espacio vacío. */}
+            <Pressable
+              onPress={(e) => {
+                const h = Math.min(23, Math.max(0, Math.floor(e.nativeEvent.locationY / PX_PER_HOUR)))
+                nuevoEvento(dStr, `${String(h).padStart(2, '0')}:00`)
+              }}
+              accessibilityRole="button"
+              accessibilityLabel={`Cargar un servicio el ${d.toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long' })}`}
+              className="flex-1 relative border-l border-igb-outline mr-3"
+            >
               {HOURS.map((h) => (
-                <View key={h} className="absolute left-0 right-0 border-t border-igb-outline" style={{ top: h * PX_PER_HOUR }} />
+                <View key={h} pointerEvents="none" className="absolute left-0 right-0 border-t border-igb-outline" style={{ top: h * PX_PER_HOUR }} />
               ))}
-            </View>
+            </Pressable>
           </View>
         )
       }),
-    [days, todayStr, centroGrilla]
+    [days, todayStr, centroGrilla, nuevoEvento]
   )
 
   return (
@@ -669,6 +695,7 @@ export default function AgendaScreen() {
                   setViewMode('week')
                 }}
                 onChangeMonth={(d) => runNav(d > focused ? 'next' : 'prev')}
+                onNewEvent={nuevoEvento}
               />
             ) : (
               <AgendaWeekView
@@ -677,6 +704,7 @@ export default function AgendaScreen() {
                 onSelectDay={navigateToDay}
                 onChangeWeek={(d) => runNav(d > focused ? 'next' : 'prev')}
                 onBack={() => setViewMode('month')}
+                onNewEvent={nuevoEvento}
               />
             )}
           </Animated.View>
@@ -766,7 +794,7 @@ export default function AgendaScreen() {
               />
             )}
 
-            <View className="absolute top-0" style={{ left: 48, right: 12, height: days.length * DAY_HEIGHT }}>
+            <View pointerEvents="box-none" className="absolute top-0" style={{ left: 48, right: 12, height: days.length * DAY_HEIGHT }}>
               {positioned.map(({ key, ev, top, height, lane, lanes }) => {
                 const widthPct = 100 / lanes
                 const compact = lanes >= 3
@@ -851,7 +879,15 @@ export default function AgendaScreen() {
       )}
 
       <Pressable
-        onPress={() => router.push('/agenda/evento/nuevo')}
+        // En Semana/Día el "+" usa el día que se está mirando; en Mes (o si ese
+        // día ya pasó) el form arranca en hoy.
+        onPress={() =>
+          viewMode !== 'month' && focusedStr >= todayStr
+            ? router.push({ pathname: '/agenda/evento/nuevo', params: { fecha: focusedStr } })
+            : router.push('/agenda/evento/nuevo')
+        }
+        accessibilityRole="button"
+        accessibilityLabel="Nuevo servicio"
         className="absolute bottom-3 right-3 w-12 h-12 rounded-full bg-igb-yellow items-center justify-center shadow-lg"
       >
         <Text className="text-2xl text-igb-on-yellow">+</Text>
