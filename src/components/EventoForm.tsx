@@ -10,6 +10,7 @@ import { Text } from '@/components/Text'
 import { TextInput } from '@/components/TextInput'
 import { SearchInput, normalizar } from '@/components/SearchInput'
 import { ErrorBanner } from '@/components/ErrorBanner'
+import { EmpresaRapidaModal } from '@/components/EmpresaRapidaModal'
 import {
   getGruas,
   getEmpresasAgenda,
@@ -44,10 +45,15 @@ const TIME_OPTIONS = Array.from({ length: 24 * 4 }, (_, i) => {
 
 export function EventoForm({
   initial,
+  fechaInicial,
+  horaInicial,
   onDone,
   footer,
 }: {
   initial?: EventoAgenda
+  // Solo al crear: día (YYYY-MM-DD) y hora (HH:MM) tocados en el calendario.
+  fechaInicial?: string
+  horaInicial?: string
   onDone: () => void
   footer?: ReactNode
 }) {
@@ -64,13 +70,17 @@ export function EventoForm({
   const [operarios, setOperarios] = useState<Operario[]>([])
   const [loadingCatalogos, setLoadingCatalogos] = useState(true)
 
-  const [fecha, setFecha] = useState(initial?.fecha ?? toDateInput(new Date()))
+  // Un día pasado tocado en el calendario no se puede usar al crear: cae en hoy.
+  const [fecha, setFecha] = useState(
+    initial?.fecha ?? (fechaInicial && fechaInicial >= toDateInput(new Date()) ? fechaInicial : toDateInput(new Date())),
+  )
   const [fechaHasta, setFechaHasta] = useState(initial?.fecha_hasta ?? '')
-  const [horaInicio, setHoraInicio] = useState(initial?.hora_inicio?.slice(0, 5) ?? '08:00')
+  const [horaInicio, setHoraInicio] = useState(initial?.hora_inicio?.slice(0, 5) ?? horaInicial ?? '08:00')
   const [horaFin, setHoraFin] = useState(initial?.hora_fin?.slice(0, 5) ?? '')
   const [gruaIds, setGruaIds] = useState<string[]>(initial ? gruasDe(initial).map((g) => g.id) : [])
   const [empresaId, setEmpresaId] = useState(initial?.empresa_id ?? '')
   const [empresaBusqueda, setEmpresaBusqueda] = useState('')
+  const [creandoEmpresa, setCreandoEmpresa] = useState(false)
   const [ubicacion, setUbicacion] = useState(initial?.ubicacion ?? '')
   const [notas, setNotas] = useState(initial?.notas ?? '')
   const [estado, setEstado] = useState<EstadoEvento>(initial?.estado ?? 'programado')
@@ -238,9 +248,30 @@ export function EventoForm({
     }
   }
 
-  const empresasFiltradas = useMemo(() => {
+  // La empresa recién creada desde el modal queda elegida. Se recarga la lista
+  // (no se arma el objeto a mano) para que tenga los mismos campos que el resto.
+  async function handleEmpresaCreada(id: string) {
+    setCreandoEmpresa(false)
+    setEmpresaBusqueda('')
+    setEmpresaId(id)
+    try {
+      setEmpresas(await getEmpresasAgenda(isEdit))
+    } catch {
+      setError('La empresa se creó, pero no se pudo actualizar la lista. Volvé a abrir el formulario.')
+    }
+  }
+
+  // La empresa elegida queda siempre visible aunque no coincida con la búsqueda,
+  // así que "sin resultados" se mide por coincidencias de nombre, no por el largo
+  // de la lista (si no, con una empresa elegida nunca se ofrecería "Crear").
+  const { empresasFiltradas, sinCoincidencias } = useMemo(() => {
     const q = normalizar(empresaBusqueda)
-    return q ? empresas.filter((e) => e.id === empresaId || normalizar(e.nombre).includes(q)) : empresas
+    if (!q) return { empresasFiltradas: empresas, sinCoincidencias: empresas.length === 0 }
+    const coinciden = (e: EmpresaAgenda) => normalizar(e.nombre).includes(q)
+    return {
+      empresasFiltradas: empresas.filter((e) => e.id === empresaId || coinciden(e)),
+      sinCoincidencias: !empresas.some(coinciden),
+    }
   }, [empresas, empresaBusqueda, empresaId])
 
   if (loadingCatalogos) {
@@ -251,14 +282,13 @@ export function EventoForm({
     )
   }
 
-  // Para editar un evento existente igual hay grúa/empresa/operario (son los
-  // del propio evento) — el bloqueo es solo para no entrar a crear uno nuevo
-  // con los checklists vacíos.
-  if (!isEdit && (gruas.length === 0 || empresas.length === 0 || operarios.length === 0)) {
+  // Para editar un evento existente igual hay grúa/operario (son los del propio
+  // evento) — el bloqueo es solo para no entrar a crear uno nuevo con los
+  // checklists vacíos. Empresas no bloquea: se puede crear una desde el form.
+  if (!isEdit && (gruas.length === 0 || operarios.length === 0)) {
     const faltantes = [
       gruas.length === 0 && 'grúas',
       operarios.length === 0 && 'operarios',
-      empresas.length === 0 && 'empresas',
     ].filter(Boolean).join(', ')
     return (
       <View className="flex-1 items-center justify-center bg-igb-surface px-6">
@@ -425,11 +455,38 @@ export function EventoForm({
       </Field>
 
       <Field label="Empresa">
-        <SearchInput value={empresaBusqueda} onChangeText={setEmpresaBusqueda} placeholder="Buscar empresa" />
+        <View className="flex-row items-center gap-2">
+          <View className="flex-1">
+            <SearchInput value={empresaBusqueda} onChangeText={setEmpresaBusqueda} placeholder="Buscar empresa" />
+          </View>
+          {!locked && (
+            <Pressable
+              onPress={() => setCreandoEmpresa(true)}
+              accessibilityRole="button"
+              accessibilityLabel="Crear empresa nueva"
+              className="flex-row items-center gap-1 border border-igb-navy rounded-lg px-3 py-2.5 bg-white active:opacity-70"
+            >
+              <Ionicons name="add" size={18} color={colors.navy} />
+              <Text className="text-igb-navy text-sm font-semibold">Nueva</Text>
+            </Pressable>
+          )}
+        </View>
         <View className="border border-igb-outline rounded-lg bg-white mt-2" style={{ maxHeight: 220 }}>
           <ScrollView nestedScrollEnabled keyboardShouldPersistTaps="handled">
-            {empresasFiltradas.length === 0 && (
-              <Text className="text-igb-secondary text-sm p-3">Sin resultados.</Text>
+            {sinCoincidencias && (
+              <View className="p-3">
+                <Text className="text-igb-secondary text-sm">
+                  {empresaBusqueda.trim() ? 'No hay ninguna empresa con ese nombre.' : 'Todavía no hay empresas cargadas.'}
+                </Text>
+                {!locked && (
+                  <Pressable onPress={() => setCreandoEmpresa(true)} className="flex-row items-center gap-1 mt-2" accessibilityRole="button">
+                    <Ionicons name="add-circle-outline" size={18} color={colors.navy} />
+                    <Text className="text-igb-navy text-sm font-semibold" numberOfLines={1}>
+                      {empresaBusqueda.trim() ? `Crear "${empresaBusqueda.trim()}"` : 'Crear empresa'}
+                    </Text>
+                  </Pressable>
+                )}
+              </View>
             )}
             {empresasFiltradas.map((e) => {
               const selected = e.id === empresaId
@@ -534,6 +591,20 @@ export function EventoForm({
         {saving ? <ActivityIndicator color={colors.onYellow} /> : <Text className="text-igb-on-yellow font-bold">{isEdit ? 'Guardar cambios' : 'Crear evento'}</Text>}
       </Pressable>
       {footer}
+      {creandoEmpresa && (
+        <EmpresaRapidaModal
+          visible
+          nombreInicial={empresaBusqueda.trim()}
+          empresas={empresas}
+          onClose={() => setCreandoEmpresa(false)}
+          onCreada={handleEmpresaCreada}
+          onElegirExistente={(id) => {
+            setCreandoEmpresa(false)
+            setEmpresaBusqueda('')
+            setEmpresaId(id)
+          }}
+        />
+      )}
     </ScrollView>
     </KeyboardAvoidingView>
   )

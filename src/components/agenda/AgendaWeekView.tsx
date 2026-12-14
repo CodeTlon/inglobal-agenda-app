@@ -25,12 +25,14 @@ export function AgendaWeekView({
   onSelectDay,
   onChangeWeek,
   onBack,
+  onNewEvent,
 }: {
   weekStart: Date
   focusedStr: string
   onSelectDay: (d: Date) => void
   onChangeWeek: (d: Date) => void
   onBack: () => void
+  onNewEvent: (dStr: string) => void
 }) {
   const router = useRouter()
   const [eventos, setEventos] = useState<EventoAgenda[]>([])
@@ -84,6 +86,68 @@ export function AgendaWeekView({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- `version` no se lee adentro: está para recargar cuando se invalida la caché
     }, [weekStartStr, weekEndStr, version]),
   )
+
+  // Contenido de la zona derecha de cada día (tarjetas o "Sin servicios"), igual para días pasados y futuros.
+  function contenidoDia(delDia: EventoAgenda[], dStr: string, day: Date) {
+    return delDia.length === 0 ? (
+        dStr >= todayStr ? (
+          <View className="flex-row items-center gap-1 px-2 py-3">
+            <Ionicons name="add" size={16} color={colors.navy} />
+            <Text className="text-xs text-igb-navy font-medium">Sin servicios · tocá para cargar uno</Text>
+          </View>
+        ) : (
+          <Text className="text-xs text-igb-secondary px-2">Sin servicios</Text>
+        )
+      ) : (
+        <>
+          {delDia.map((ev) => (
+            <Pressable
+              key={ev.id}
+              onPress={() => router.push(`/agenda/evento/${ev.id}`)}
+              className="mb-1.5 rounded-lg overflow-hidden flex-row bg-white border border-igb-outline active:opacity-70"
+            >
+              <View className={`w-1.5 ${estadoStripColor(getEstadoVisual(ev))}`} />
+              <View className="px-3 py-2 flex-1 flex-row items-center">
+                <View className="w-14">
+                  <Text className="text-sm font-semibold text-igb-on-surface">
+                    {ev.fecha === dStr ? ev.hora_inicio.slice(0, 5) : 'Cont.'}
+                  </Text>
+                  {ev.hora_fin && ev.fecha_hasta === null && (
+                    <Text className="text-xs text-igb-secondary">{ev.hora_fin.slice(0, 5)}</Text>
+                  )}
+                </View>
+                <View className="flex-1">
+                  <Text className={`text-sm font-medium text-igb-on-surface ${getEstadoVisual(ev) === 'cancelado' ? 'line-through' : ''}`} numberOfLines={1}>
+                    {ev.empresa?.nombre ?? 'Sin empresa'}
+                  </Text>
+                  <GruasResumen evento={ev} />
+                  <Text className="text-xs text-igb-secondary" numberOfLines={1}>
+                    {formatEstado(getEstadoVisual(ev))}
+                  </Text>
+                  {ev.operarios.length > 0 && (
+                    <Text className="text-xs text-igb-secondary" numberOfLines={1}>
+                      {ev.operarios.map((o) => o.nombre).join(', ')}
+                    </Text>
+                  )}
+                </View>
+              </View>
+            </Pressable>
+          ))}
+          {dStr >= todayStr && (
+            <Pressable
+              onPress={() => onNewEvent(dStr)}
+              accessibilityRole="button"
+              accessibilityLabel={`Agregar otro servicio el ${day.toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long' })}`}
+              hitSlop={6}
+              className="flex-row items-center gap-1 px-1 py-1"
+            >
+              <Ionicons name="add" size={14} color={colors.navy} />
+              <Text className="text-[11px] text-igb-navy">Tocá acá para agregar otro</Text>
+            </Pressable>
+          )}
+        </>
+      )
+  }
 
   return (
     <View className="flex-1 bg-igb-surface">
@@ -157,7 +221,12 @@ export function AgendaWeekView({
                 style={{ flexGrow: 1, minHeight: 84 }}
                 className={`flex-row border-b border-igb-outline ${isFocused ? 'bg-igb-yellow/10' : 'bg-white'}`}
               >
-                <Pressable onPress={() => onSelectDay(day)} className="w-16 items-center pt-3 border-r border-igb-outline">
+                <Pressable
+                  onPress={() => onSelectDay(day)}
+                  onLongPress={() => onNewEvent(dStr)}
+                  delayLongPress={350}
+                  accessibilityHint="Mantené apretado para cargar un servicio este día"
+                  className="w-16 items-center pt-3 border-r border-igb-outline">
                   <Text className={`text-[11px] uppercase tracking-wide ${isAnchor ? 'text-igb-on-surface font-semibold' : 'text-igb-secondary'}`}>
                     {DIAS[i]}
                   </Text>
@@ -167,45 +236,27 @@ export function AgendaWeekView({
                     </Text>
                   </View>
                 </Pressable>
-                <View className="flex-1 py-2 px-2 justify-center">
-                  {delDia.length === 0 ? (
-                    <Text className="text-xs text-igb-secondary px-2">Sin servicios</Text>
-                  ) : (
-                    delDia.map((ev) => (
-                      <Pressable
-                        key={ev.id}
-                        onPress={() => router.push(`/agenda/evento/${ev.id}`)}
-                        className="mb-1.5 rounded-lg overflow-hidden flex-row bg-white border border-igb-outline active:opacity-70"
-                      >
-                        <View className={`w-1.5 ${estadoStripColor(getEstadoVisual(ev))}`} />
-                        <View className="px-3 py-2 flex-1 flex-row items-center">
-                          <View className="w-14">
-                            <Text className="text-sm font-semibold text-igb-on-surface">
-                              {ev.fecha === dStr ? ev.hora_inicio.slice(0, 5) : 'Cont.'}
-                            </Text>
-                            {ev.hora_fin && ev.fecha_hasta === null && (
-                              <Text className="text-xs text-igb-secondary">{ev.hora_fin.slice(0, 5)}</Text>
-                            )}
-                          </View>
-                          <View className="flex-1">
-                            <Text className={`text-sm font-medium text-igb-on-surface ${getEstadoVisual(ev) === 'cancelado' ? 'line-through' : ''}`} numberOfLines={1}>
-                              {ev.empresa?.nombre ?? 'Sin empresa'}
-                            </Text>
-                            <GruasResumen evento={ev} />
-                            <Text className="text-xs text-igb-secondary" numberOfLines={1}>
-                              {formatEstado(getEstadoVisual(ev))}
-                            </Text>
-                            {ev.operarios.length > 0 && (
-                              <Text className="text-xs text-igb-secondary" numberOfLines={1}>
-                                {ev.operarios.map((o) => o.nombre).join(', ')}
-                              </Text>
-                            )}
-                          </View>
-                        </View>
-                      </Pressable>
-                    ))
-                  )}
-                </View>
+                {/* Tocar el espacio libre del día carga un servicio en esa fecha (pedido del
+                    cliente, "como en el iPhone"). Las tarjetas son Pressables propios, así que
+                    tocar un servicio sigue abriendo su detalle. Días pasados: sin alta. */}
+                {/* Días pasados: un View común (sin alta). Así las tarjetas de adentro no dependen de
+                    cómo cada plataforma propaga `disabled` de un Pressable padre a sus hijos. */}
+                {dStr < todayStr ? (
+                  <View className="flex-1 py-2 px-2 justify-center">{contenidoDia(delDia, dStr, day)}</View>
+                ) : (
+                  // Con servicios, la fila NO se agrupa para lectores de pantalla (accessible=false): si no,
+                  // VoiceOver/TalkBack leían todo como un solo botón y las tarjetas quedaban inaccesibles.
+                  // En ese caso el alta accesible es la línea "agregar otro".
+                  <Pressable
+                    onPress={() => onNewEvent(dStr)}
+                    accessible={delDia.length === 0}
+                    accessibilityRole="button"
+                    accessibilityLabel={`Cargar un servicio el ${day.toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long' })}`}
+                    className="flex-1 py-2 px-2 justify-center active:bg-igb-yellow/15"
+                  >
+                    {contenidoDia(delDia, dStr, day)}
+                  </Pressable>
+                )}
               </View>
             )
           })}
