@@ -24,6 +24,11 @@ Detalle de setup, estructura y pairing de TV en `README.md`; build y deploy en `
 - Imágenes: se suben a `POST /api/storage/upload` del sitio, que las guarda en el bucket `media` (S3/MinIO) y devuelve la URL (`src/lib/media-upload.ts`).
 - Vistas de agenda: mes, semana y día en `src/components/agenda/*` y `src/app/(tabs)/agenda/index.tsx`;
   helpers compartidos en `src/lib/agenda-view.ts`.
+- Alta rápida: `nuevoEvento(fecha, hora?)` en `agenda/index.tsx` navega a `evento/nuevo?fecha=&hora=`
+  (long-press en Mes/Semana, día vacío en Semana, franja libre en Día). En la vista Día la capa de tarjetas
+  usa `pointerEvents="box-none"` para que los toques en espacio vacío lleguen a la grilla.
+- Empresas se pueden crear desde el form de evento (`EmpresaRapidaModal`); por eso "Nuevo evento" solo exige
+  grúas y operarios cargados.
 
 ## Modelo de dominio (lo que no se deduce rápido del código)
 - **Empresas** tienen `tipo`: `frecuente` o `particular`. En Catálogos se muestran en dos sub-pestañas.

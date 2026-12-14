@@ -28,7 +28,7 @@ src/
   app/
     (auth)/login.tsx              Login (Better Auth vía la API del sitio, sin registro)
     (tabs)/
-      agenda/                      Calendario (día seleccionado + tira semanal) + alta/edición de eventos
+      agenda/                      Calendario (mes / semana / día) + alta/edición de eventos
       catalogos/                   Grúas / Empresas / Operarios (alta, edición, activo/inactivo, borrado)
       perfil/                      Sesión + "Vincular TV" (pairing QR, pair-tv.tsx)
   lib/
@@ -38,7 +38,22 @@ src/
                                    NO es copia: difiere en el fin de jornada por defecto (ver AGENTS.md)
     agenda-api.ts                  Wrappers tipados de /api/agenda/* (eventos, grúas, empresas, operarios)
     media-upload.ts                Sube imágenes a POST /api/storage/upload del sitio
+    telefono.ts                    Validación de teléfono opcional (mismo formato que el backend)
+  components/
+    EventoForm.tsx                 Alta/edición de evento (acepta fecha/hora iniciales del calendario)
+    EmpresaRapidaModal.tsx         Alta rápida de empresa desde el formulario de evento
 ```
+
+## Alta rápida de servicios
+
+- **Mes**: tocar un día abre la Semana; **mantenerlo apretado** abre "Nuevo evento" con ese día cargado.
+- **Semana**: tocar "Sin servicios · tocá para cargar uno" en un día vacío, o mantener apretado el número del día.
+- **Día**: tocar una franja horaria libre abre el formulario con ese día y esa hora (en punto).
+- **Botón +**: en Semana y Día usa el día que se está mirando; en Mes, hoy.
+- Los días pasados no admiten alta (se avisa con un diálogo).
+- En el formulario, el botón **Nueva** junto al buscador de empresas (o "Crear «texto buscado»" si no hay
+  resultados) da de alta una empresa con nombre, tipo, contacto y teléfono y la deja elegida. El logo y
+  las notas se completan después en Catálogos.
 
 ## Pairing QR (vincular una TV)
 
@@ -61,3 +76,9 @@ dispositivo físico. En iOS de producción además hace falta la cuenta de Apple
 - Trabajos (mini-blog por cliente, contenido rico TipTap) — sigue editándose solo desde el dashboard web.
 - Cambio de contraseña in-app (si el usuario tiene `must_change_password`, la app le pide que lo haga desde el panel web).
 - Build de producción (EAS) — `eas.json` ya tiene perfiles dev/preview/production (ver `docs/deployment.md`); falta crear las cuentas de Apple Developer / Google Play y correr `eas build --profile production` + `eas submit`.
+
+## Changelog
+
+- **2026-12-14** — Alta rápida de servicios desde el calendario (mantener apretado un día en Mes/Semana,
+  tocar un día vacío en Semana o una franja libre en Día) y alta de empresa nueva desde el formulario de
+  evento. Pedido del cliente. Ya no se exige tener empresas cargadas para entrar a "Nuevo evento".

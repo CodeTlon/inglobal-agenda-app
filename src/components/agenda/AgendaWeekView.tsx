@@ -25,12 +25,14 @@ export function AgendaWeekView({
   onSelectDay,
   onChangeWeek,
   onBack,
+  onNewEvent,
 }: {
   weekStart: Date
   focusedStr: string
   onSelectDay: (d: Date) => void
   onChangeWeek: (d: Date) => void
   onBack: () => void
+  onNewEvent: (dStr: string) => void
 }) {
   const router = useRouter()
   const [eventos, setEventos] = useState<EventoAgenda[]>([])
@@ -157,7 +159,12 @@ export function AgendaWeekView({
                 style={{ flexGrow: 1, minHeight: 84 }}
                 className={`flex-row border-b border-igb-outline ${isFocused ? 'bg-igb-yellow/10' : 'bg-white'}`}
               >
-                <Pressable onPress={() => onSelectDay(day)} className="w-16 items-center pt-3 border-r border-igb-outline">
+                <Pressable
+                  onPress={() => onSelectDay(day)}
+                  onLongPress={() => onNewEvent(dStr)}
+                  delayLongPress={350}
+                  accessibilityHint="Mantené apretado para cargar un servicio este día"
+                  className="w-16 items-center pt-3 border-r border-igb-outline">
                   <Text className={`text-[11px] uppercase tracking-wide ${isAnchor ? 'text-igb-on-surface font-semibold' : 'text-igb-secondary'}`}>
                     {DIAS[i]}
                   </Text>
@@ -169,7 +176,19 @@ export function AgendaWeekView({
                 </Pressable>
                 <View className="flex-1 py-2 px-2 justify-center">
                   {delDia.length === 0 ? (
-                    <Text className="text-xs text-igb-secondary px-2">Sin servicios</Text>
+                    dStr >= todayStr ? (
+                      <Pressable
+                        onPress={() => onNewEvent(dStr)}
+                        accessibilityRole="button"
+                        accessibilityLabel={`Cargar un servicio el ${day.toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long' })}`}
+                        className="flex-row items-center gap-1 px-2 py-3 active:opacity-60"
+                      >
+                        <Ionicons name="add" size={16} color={colors.navy} />
+                        <Text className="text-xs text-igb-navy font-medium">Sin servicios · tocá para cargar uno</Text>
+                      </Pressable>
+                    ) : (
+                      <Text className="text-xs text-igb-secondary px-2">Sin servicios</Text>
+                    )
                   ) : (
                     delDia.map((ev) => (
                       <Pressable
