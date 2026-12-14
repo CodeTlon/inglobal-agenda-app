@@ -261,9 +261,17 @@ export function EventoForm({
     }
   }
 
-  const empresasFiltradas = useMemo(() => {
+  // La empresa elegida queda siempre visible aunque no coincida con la búsqueda,
+  // así que "sin resultados" se mide por coincidencias de nombre, no por el largo
+  // de la lista (si no, con una empresa elegida nunca se ofrecería "Crear").
+  const { empresasFiltradas, sinCoincidencias } = useMemo(() => {
     const q = normalizar(empresaBusqueda)
-    return q ? empresas.filter((e) => e.id === empresaId || normalizar(e.nombre).includes(q)) : empresas
+    if (!q) return { empresasFiltradas: empresas, sinCoincidencias: empresas.length === 0 }
+    const coinciden = (e: EmpresaAgenda) => normalizar(e.nombre).includes(q)
+    return {
+      empresasFiltradas: empresas.filter((e) => e.id === empresaId || coinciden(e)),
+      sinCoincidencias: !empresas.some(coinciden),
+    }
   }, [empresas, empresaBusqueda, empresaId])
 
   if (loadingCatalogos) {
@@ -465,7 +473,7 @@ export function EventoForm({
         </View>
         <View className="border border-igb-outline rounded-lg bg-white mt-2" style={{ maxHeight: 220 }}>
           <ScrollView nestedScrollEnabled keyboardShouldPersistTaps="handled">
-            {empresasFiltradas.length === 0 && (
+            {sinCoincidencias && (
               <View className="p-3">
                 <Text className="text-igb-secondary text-sm">
                   {empresaBusqueda.trim() ? 'No hay ninguna empresa con ese nombre.' : 'Todavía no hay empresas cargadas.'}
