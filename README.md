@@ -19,7 +19,7 @@ npx expo start
 
 Variables (`EXPO_PUBLIC_*`, van al bundle — mismo nivel de confianza que `NEXT_PUBLIC_*` en el sitio):
 
-- `EXPO_PUBLIC_API_BASE_URL` — origin del sitio Next.js desplegado (prod: `https://inglobal.51.91.253.54.sslip.io`; test: `https://inglobal-test.51.91.253.54.sslip.io`; ambos en Coolify).
+- `EXPO_PUBLIC_API_BASE_URL` — origin del sitio Next.js desplegado (prod: `https://www.gruasinglobal.com`; test: `https://inglobal-test.51.91.253.54.sslip.io`; ambos en Coolify).
 
 ## Estructura
 
@@ -85,3 +85,6 @@ dispositivo físico. En iOS de producción además hace falta la cuenta de Apple
   tocar el espacio libre de un día en Semana o una franja libre en Día) y alta de empresa nueva desde el
   formulario de evento, con control de nombre duplicado. Pedido del cliente (REQ-01 y REQ-02, dic 2026).
   Ya no se exige tener empresas cargadas para entrar a "Nuevo evento".
+  Versión 1.1.2 (build nuevo a TestFlight). Verificado en web con Playwright contra una base descartable:
+  en Día la hora tocada llega bien también en web, en Semana los días pasados no son botón, y "Crear"
+  aparece aunque ya haya una empresa elegida cuando la búsqueda no coincide con ninguna.
