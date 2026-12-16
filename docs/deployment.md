@@ -58,7 +58,7 @@ en `docs/tienda/app-store.md`; capturas de iPhone 6,9" en `docs/tienda/capturas/
 actualizada en el sitio (notificaciones, borrado de cuenta, proveedores reales). Play queda para después de los
 14 días de prueba cerrada que exige Google a las cuentas personales.
 
-### Falta (cuentas y contenido — no es código) (histórico, ver arriba)
+### Falta (cuentas y contenido — no es código) (histórico: lo de Apple ya está hecho)
 1. Apple Developer Program, $99/año.
 2. Google Play Console, $25 pago único.
 3. Privacy policy pública (obligatoria en ambas tiendas — la app pide cámara y tiene login). No existe todavía.
@@ -79,6 +79,7 @@ Funciona: los builds de producción llegan a TestFlight solos.
 
 - **Comando:** `npx eas build --platform ios --profile production --non-interactive --auto-submit --no-wait`. El envío usa la App Store Connect API key guardada en EAS (ASC App ID `6810508533`), sin login interactivo de Apple.
 - **Builds:** #13, #14 y #16 (2026-10-23/27) y #17 (2026-11-03, fix de sesión en iOS) terminaron y se subieron. Los #9 a #12 fallaban porque el perfil de aprovisionamiento no tenía Push Notifications. Ya se regeneró con Push, así que ese error no debería volver.
+- **Último build (2026-12-14):** #23, versión 1.1.2 (alta rápida), en TestFlight. Estado de cada versión en la App Store: `docs/tienda/app-store.md` (sección Estado).
 - **Estado del envío a Apple:** la CLI de EAS no tiene un comando para verlo. Se ve en el link "Submission details" que imprime el build, o en el dashboard de EAS.
 - **Cambios solo de JS:** no hace falta build. `npx eas-cli update --channel production --environment production --platform all --message "..."` les llega a los builds instalados con la misma `runtimeVersion` (política `appVersion`: `1.0.0` hasta el build 17 con SDK 57, `1.1.0` desde el paso a SDK 58; un update solo les llega a los builds de su misma versión). El teléfono lo baja al abrir la app y lo aplica en la apertura siguiente. En modo no interactivo `--environment` es obligatorio.
 - **Variable de EAS `EXPO_PUBLIC_API_BASE_URL` en `production`:** cambiada el 2026-11-13 a `https://www.gruasinglobal.com`. `development` y `preview` no se revisaron.

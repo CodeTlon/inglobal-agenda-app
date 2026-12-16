@@ -1,7 +1,7 @@
 # App Store — ficha y respuestas de InGlobal Agenda
 
 Todo lo que pide App Store Connect para enviar la app a revisión. Los textos respetan los límites de
-caracteres de Apple. Distribución elegida: **oculta (Unlisted)**, porque es una app de uso interno.
+caracteres de Apple. Distribución: **pública** (decidido el 2026-12-16, ver Estado). La idea original era oculta (Unlisted).
 
 ## Información de la app
 
@@ -102,10 +102,9 @@ Main flows: Agenda tab (month > tap a day for the week list > tap the day for th
 
 Camera permission is only used in Perfil > "Vincular TV" to scan a QR code shown at https://www.gruasinglobal.com/agenda-tv, which links a TV screen to the agenda. No photos are taken or stored from that scan. Photo library access is used to choose a picture for a crane, operator or company.
 
-We are requesting Unlisted App Distribution for this app, since it is meant only for company employees.
 ```
 
-## Publicación oculta (Unlisted)
+## Publicación oculta (Unlisted) (descartada el 2026-12-16, se deja como referencia)
 
 1. En "Precios y disponibilidad", dejar la app disponible solo en Argentina (o donde haga falta).
 2. En la versión, elegir **"Publicar esta versión manualmente"**, así no sale pública antes de que Apple la
@@ -115,9 +114,41 @@ We are requesting Unlisted App Distribution for this app, since it is meant only
    `6810508533`). Apple responde por mail.
 5. Con las dos aprobaciones, publicar. El link directo de la App Store se comparte con el personal.
 
-## Estado (2026-11-20)
+## Estado (2026-11-20, histórico)
 
 Enviada a revisión la versión **1.1.0 (build 20)** con publicación manual, solo en Argentina, gratis. Idioma
 principal Español (México); también tiene ficha en Inglés (EE. UU.). Cuenta de demo: la `+applereview` (la
 contraseña se cambió ese día y está cargada en App Store Connect, no en el repo). Pedido de distribución oculta:
 formulario completado; falta tildar la conformidad y enviarlo.
+
+## Estado (2026-12-15)
+
+- **1.1.0:** publicada.
+- **1.1.1:** Apple la aprobó y quedó esperando publicación manual hasta el 2026-12-15, cuando se publicó
+  (solo Argentina).
+- **1.1.2 (build 23, alta rápida):** enviada a revisión el 2026-12-15 con **publicación automática** y sin
+  publicación escalonada: sale a todos apenas Apple la apruebe. La ficha, las capturas, la cuenta de demo y las
+  notas para el revisor se copiaron solas de la 1.1.1; solo se cargaron las novedades (abajo) y el build.
+- **Distribución oculta (Unlisted): NO está aprobada.** Verificado el 2026-12-16 en "Pricing and Availability":
+  el método es **Public** y la opción Unlisted ni aparece (Apple la agrega cuando aprueba el pedido). No hay mail
+  de Apple sobre el pedido en el Gmail de Mateo. O sea que la app se puede encontrar buscando en la App Store de
+  Argentina.
+- **Decisión (2026-12-16): queda pública, no se pide Unlisted.** Lo decidió Mateo. Si alguna vez se pide, Apple
+  avisa que es irreversible: la app no puede volver a ser pública ni pasar a privada.
+
+Para una versión nueva: Distribución > "+" junto a "iOS App" > número de versión > "Novedades" > "Add Build" >
+Guardar > "Add for Review" > "Submit for Review". Apple no deja crear una versión nueva mientras otra está
+"Pending Developer Release": hay que publicarla o cancelarla antes.
+
+### Novedades 1.1.2
+
+```
+Alta rápida de servicios:
+• Mes: mantené apretado un día para crear un servicio en esa fecha.
+• Semana: tocá el espacio libre de un día para agregar un servicio.
+• Día: tocá una franja libre para crear el servicio con esa hora.
+
+Empresas nuevas sin salir del servicio:
+• Botón "Nueva" junto a la búsqueda de empresa, o "Crear" cuando no hay coincidencias.
+• Si la empresa ya existe, la app ofrece elegir la existente.
+```
