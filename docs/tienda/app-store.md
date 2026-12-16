@@ -130,7 +130,10 @@ formulario completado; falta tildar la conformidad y enviarlo.
 - **1.1.2 (build 23, alta rápida):** enviada a revisión el 2026-12-15 con **publicación automática** y sin
   publicación escalonada: sale a todos apenas Apple la apruebe. La ficha, las capturas, la cuenta de demo y las
   notas para el revisor se copiaron solas de la 1.1.1; solo se cargaron las novedades (abajo) y el build.
-- Si la distribución oculta (Unlisted) quedó aprobada no se verificó en esta sesión.
+- **Distribución oculta (Unlisted): NO está aprobada.** Verificado el 2026-12-16 en "Pricing and Availability":
+  el método es **Public** y la opción Unlisted ni aparece (Apple la agrega cuando aprueba el pedido). No hay mail
+  de Apple sobre el pedido en el Gmail de Mateo. O sea que la app se puede encontrar buscando en la App Store de
+  Argentina. Una app ya publicada todavía puede pedir Unlisted con el mismo formulario.
 
 Para una versión nueva: Distribución > "+" junto a "iOS App" > número de versión > "Novedades" > "Add Build" >
 Guardar > "Add for Review" > "Submit for Review". Apple no deja crear una versión nueva mientras otra está
