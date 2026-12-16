@@ -1,7 +1,7 @@
 # App Store — ficha y respuestas de InGlobal Agenda
 
 Todo lo que pide App Store Connect para enviar la app a revisión. Los textos respetan los límites de
-caracteres de Apple. Distribución elegida: **oculta (Unlisted)**, porque es una app de uso interno.
+caracteres de Apple. Distribución: **pública** (decidido el 2026-12-16, ver Estado). La idea original era oculta (Unlisted).
 
 ## Información de la app
 
@@ -102,10 +102,9 @@ Main flows: Agenda tab (month > tap a day for the week list > tap the day for th
 
 Camera permission is only used in Perfil > "Vincular TV" to scan a QR code shown at https://www.gruasinglobal.com/agenda-tv, which links a TV screen to the agenda. No photos are taken or stored from that scan. Photo library access is used to choose a picture for a crane, operator or company.
 
-We are requesting Unlisted App Distribution for this app, since it is meant only for company employees.
 ```
 
-## Publicación oculta (Unlisted)
+## Publicación oculta (Unlisted) (descartada el 2026-12-16, se deja como referencia)
 
 1. En "Precios y disponibilidad", dejar la app disponible solo en Argentina (o donde haga falta).
 2. En la versión, elegir **"Publicar esta versión manualmente"**, así no sale pública antes de que Apple la
@@ -133,7 +132,9 @@ formulario completado; falta tildar la conformidad y enviarlo.
 - **Distribución oculta (Unlisted): NO está aprobada.** Verificado el 2026-12-16 en "Pricing and Availability":
   el método es **Public** y la opción Unlisted ni aparece (Apple la agrega cuando aprueba el pedido). No hay mail
   de Apple sobre el pedido en el Gmail de Mateo. O sea que la app se puede encontrar buscando en la App Store de
-  Argentina. Una app ya publicada todavía puede pedir Unlisted con el mismo formulario.
+  Argentina.
+- **Decisión (2026-12-16): queda pública, no se pide Unlisted.** Lo decidió Mateo. Si alguna vez se pide, Apple
+  avisa que es irreversible: la app no puede volver a ser pública ni pasar a privada.
 
 Para una versión nueva: Distribución > "+" junto a "iOS App" > número de versión > "Novedades" > "Add Build" >
 Guardar > "Add for Review" > "Submit for Review". Apple no deja crear una versión nueva mientras otra está
