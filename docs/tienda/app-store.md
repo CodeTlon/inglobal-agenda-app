@@ -115,6 +115,11 @@ We are requesting Unlisted App Distribution for this app, since it is meant only
    `6810508533`). Apple responde por mail.
 5. Con las dos aprobaciones, publicar. El link directo de la App Store se comparte con el personal.
 
+## Estado (2026-12-16)
+
+**Publicada.** Versión actual **1.1.2** (salida 2026-12-16; la primera versión salió el 2026-11-23), funcionando
+contra `https://www.gruasinglobal.com`. Link: https://apps.apple.com/ar/app/inglobal-agenda/id6810508533
+
 ## Estado (2026-11-20)
 
 Enviada a revisión la versión **1.1.0 (build 20)** con publicación manual, solo en Argentina, gratis. Idioma

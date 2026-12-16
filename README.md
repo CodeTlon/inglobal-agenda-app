@@ -77,10 +77,12 @@ dispositivo físico. En iOS de producción además hace falta la cuenta de Apple
 
 - Trabajos (mini-blog por cliente, contenido rico TipTap) — sigue editándose solo desde el dashboard web.
 - Cambio de contraseña in-app (si el usuario tiene `must_change_password`, la app le pide que lo haga desde el panel web).
-- Build de producción (EAS) — `eas.json` ya tiene perfiles dev/preview/production (ver `docs/deployment.md`); falta crear las cuentas de Apple Developer / Google Play y correr `eas build --profile production` + `eas submit`.
+- Google Play: la app sigue en prueba cerrada (ver `docs/tienda/play-store.md`). En iOS ya está publicada en App Store (1.1.2).
 
 ## Changelog
 
+- **2026-12-16** — **1.1.2 publicada en App Store** y funcionando contra `https://www.gruasinglobal.com`
+  (https://apps.apple.com/ar/app/inglobal-agenda/id6810508533). Android sigue en prueba cerrada de Google Play.
 - **2026-12-14** — Alta rápida de servicios desde el calendario (mantener apretado un día en Mes/Semana,
   tocar el espacio libre de un día en Semana o una franja libre en Día) y alta de empresa nueva desde el
   formulario de evento, con control de nombre duplicado. Pedido del cliente (REQ-01 y REQ-02, dic 2026).
